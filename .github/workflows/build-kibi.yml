@@ -1,0 +1,56 @@
+name: Build KibiCraft GeyserExtrasPack
+
+on:
+  push:
+    branches: [ master, main, kibi-* ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Rebuild mcpack with crop sound definitions
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import zipfile, shutil, os
+          src = 'GeyserExtrasPack.mcpack'
+          tmp = 'GeyserExtrasPack.new.mcpack'
+          # 从已提交的基底包复制所有条目，仅覆盖改动的 JSON / 新增 sounds.json
+          replacements = {
+              'sounds/sound_definitions.json': 'src/pack/sounds/sound_definitions.json',
+              'manifest.json': 'src/pack/manifest.json',
+              'sounds.json': 'src/pack/sounds.json',
+          }
+          with zipfile.ZipFile(src, 'r') as zin, zipfile.ZipFile(tmp, 'w', zipfile.ZIP_DEFLATED) as zout:
+              for item in zin.infolist():
+                  name = item.filename
+                  data = open(replacements[name], 'rb').read() if name in replacements else zin.read(name)
+                  zout.writestr(name, data)
+              # 新增文件（基底包里没有的）
+              for name, path in replacements.items():
+                  if name not in zin.namelist():
+                      zout.writestr(name, open(path, 'rb').read())
+          os.replace(tmp, src)
+          # 校验
+          with zipfile.ZipFile(src) as z:
+              assert z.testzip() is None
+              names = z.namelist()
+              assert 'sounds.json' in names
+              assert 'sounds/item/plant/crop1.ogg' in names
+          print('mcpack rebuilt OK, size=', os.path.getsize(src))
+          PY
+          sha256sum GeyserExtrasPack.mcpack
+
+      - name: Upload mcpack
+        uses: actions/upload-artifact@v4
+        with:
+          name: GeyserExtrasPack-KibiCraft
+          path: GeyserExtrasPack.mcpack
+          retention-days: 30

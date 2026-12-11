@@ -146,6 +146,38 @@
           "volume": 0.7
         }
       ]
+    },
+    "dig.crop": {
+      "__use_legacy_max_distance": true,
+      "category": "block",
+      "max_distance": null,
+      "min_distance": null,
+      "sounds": [
+        {
+          "name": "sounds/item/plant/crop1",
+          "volume": 0.85
+        },
+        {
+          "name": "sounds/item/plant/crop2",
+          "volume": 0.85
+        },
+        {
+          "name": "sounds/item/plant/crop3",
+          "volume": 0.85
+        },
+        {
+          "name": "sounds/item/plant/crop4",
+          "volume": 0.85
+        },
+        {
+          "name": "sounds/item/plant/crop5",
+          "volume": 0.85
+        },
+        {
+          "name": "sounds/item/plant/crop6",
+          "volume": 0.85
+        }
+      ]
     }
   }
 }
